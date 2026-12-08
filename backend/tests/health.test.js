@@ -1,15 +1,17 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const app = require('../app');
 
 test('Backend Health & Core Routing', async (t) => {
-  await t.test('GET / should return 200 with HTML frontend login page', async () => {
+  await t.test('GET / should return 200 with built React SPA HTML', async () => {
     const res = await request(app).get('/');
     assert.equal(res.status, 200);
     assert.match(res.headers['content-type'], /text\/html/);
-    assert.match(res.text, /Login — Campus Lost & Found/);
-    assert.match(res.text, /Campus.*Lost &amp; Found/);
+    assert.match(res.text, /Campus Lost &amp; Found|Campus Lost & Found/);
+    assert.match(res.text, /<div id="root"><\/div>/);
   });
 
   await t.test('GET /api should return 200 with API welcome info', async () => {
@@ -23,24 +25,29 @@ test('Backend Health & Core Routing', async (t) => {
     assert.equal(res.body.endpoints.auth, '/api/auth');
   });
 
-  await t.test('GET /index.html and /signup.html should serve static HTML pages', async () => {
-    const resIndex = await request(app).get('/index.html');
-    assert.equal(resIndex.status, 200);
-    assert.match(resIndex.headers['content-type'], /text\/html/);
-    assert.match(resIndex.text, /Login — Campus Lost & Found/);
-
-    const resSignup = await request(app).get('/signup.html');
-    assert.equal(resSignup.status, 200);
-    assert.match(resSignup.headers['content-type'], /text\/html/);
-    assert.match(resSignup.text, /Create an account/);
+  await t.test('GET /index.html, /signup.html, and /dashboard.html should serve SPA fallback HTML', async () => {
+    for (const route of ['/index.html', '/signup.html', '/dashboard.html']) {
+      const res = await request(app).get(route);
+      assert.equal(res.status, 200);
+      assert.match(res.headers['content-type'], /text\/html/);
+      assert.match(res.text, /<div id="root"><\/div>/);
+    }
   });
 
-  await t.test('GET /css/style.css and /js/storage.js should serve static assets', async () => {
-    const resCss = await request(app).get('/css/style.css');
+  await t.test('GET /assets/* should serve built Vite CSS and JS bundles', async () => {
+    const assetsDir = path.resolve(__dirname, '../../frontend/dist/assets');
+    const files = fs.readdirSync(assetsDir);
+    const cssFile = files.find((f) => f.endsWith('.css'));
+    const jsFile = files.find((f) => f.endsWith('.js'));
+
+    assert.ok(cssFile, 'Built CSS asset should exist in frontend/dist/assets');
+    assert.ok(jsFile, 'Built JS asset should exist in frontend/dist/assets');
+
+    const resCss = await request(app).get(`/assets/${cssFile}`);
     assert.equal(resCss.status, 200);
     assert.match(resCss.headers['content-type'], /text\/css/);
 
-    const resJs = await request(app).get('/js/storage.js');
+    const resJs = await request(app).get(`/assets/${jsFile}`);
     assert.equal(resJs.status, 200);
     assert.match(resJs.headers['content-type'], /javascript/);
   });

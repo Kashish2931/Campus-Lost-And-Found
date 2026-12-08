@@ -1,9 +1,15 @@
-# Netlify Monorepo Configuration for Campus Lost & Found
-# Tells Netlify to publish the static frontend located in the frontend/ directory.
+# Netlify Monorepo Configuration for Campus Lost & Found (React + Vite)
 
 [build]
-  # Static directory to deploy as site root
-  publish = "frontend"
+  base = "frontend"
+  command = "npm install && npm run build"
+  publish = "dist"
+
+# SPA Fallback Redirects for React Router direct navigation and refreshes
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
 
 # Security & Cache Control Headers
 [[headers]]
@@ -14,11 +20,6 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
 
 [[headers]]
-  for = "/css/*"
+  for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
-
-[[headers]]
-  for = "/js/*"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, must-revalidate"

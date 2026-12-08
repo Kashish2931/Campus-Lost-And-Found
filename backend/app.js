@@ -36,30 +36,30 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Safely resolve frontend directory path relative to backend source location
+// Safely resolve React production build directory relative to backend source location
 const frontendPath = [
-  path.resolve(__dirname, '../frontend'),
-  path.resolve(__dirname, './frontend'),
-  path.resolve(process.cwd(), 'frontend'),
-  path.resolve(process.cwd(), '../frontend')
-].find((dir) => fs.existsSync(dir)) || path.resolve(__dirname, '../frontend');
+  path.resolve(__dirname, '../frontend/dist'),
+  path.resolve(__dirname, './frontend/dist'),
+  path.resolve(process.cwd(), 'frontend/dist'),
+  path.resolve(process.cwd(), '../frontend/dist')
+].find((dir) => fs.existsSync(dir)) || path.resolve(__dirname, '../frontend/dist');
 
 // 1. Mount API routes under /api (BEFORE static files so /api/* is never intercepted)
 app.use('/api', apiRoutes);
 
-// 2. Serve static frontend assets (CSS, JS, images, HTML)
-app.use(express.static(frontendPath, {
-  extensions: ['html']
-}));
+// 2. Serve static React production build assets (JS, CSS, images, index.html)
+app.use(express.static(frontendPath));
 
-// Root endpoint: Serve frontend/index.html directly (Campus Lost & Found Login page)
-app.get('/', (req, res) => {
-  res.sendFile(path.join(frontendPath, 'index.html'));
-});
-
-// Login alias: Serve frontend/index.html
-app.get('/login', (req, res) => {
-  res.sendFile(path.join(frontendPath, 'index.html'));
+// 3. SPA fallback for direct React Router URLs & browser refreshes (never intercepts /api/*)
+app.get('*', (req, res, next) => {
+  if (req.path === '/api' || req.path.startsWith('/api/')) {
+    return next();
+  }
+  const indexHtml = path.join(frontendPath, 'index.html');
+  if (fs.existsSync(indexHtml)) {
+    return res.sendFile(indexHtml);
+  }
+  return next();
 });
 
 // Catch-all 404 Handler for undefined routes
