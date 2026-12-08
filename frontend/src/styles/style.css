@@ -97,6 +97,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+#root,
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
 /* Keyboard users always get a clear focus ring */
 :focus-visible {
   outline: 2px solid var(--primary);
@@ -262,7 +269,12 @@ body {
   border-left-width: 4px;
 }
 
+.alert-visible {
+  display: block;
+}
+
 .alert-error {
+  display: block;
   background: var(--danger-bg);
   color: #b91c1c;
   border-color: var(--danger-border);
@@ -270,10 +282,81 @@ body {
 }
 
 .alert-success {
+  display: block;
   background: var(--success-bg);
   color: #047857;
   border-color: var(--success-border);
   border-left-color: var(--success);
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 20px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.item-thumb {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+  background: #f8fafc;
+}
+
+.item-card-actions {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #eef2f7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.btn-link-subtle {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.btn-link-subtle:hover {
+  text-decoration: underline;
+}
+
+.type-switch {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.type-switch .chip {
+  flex: 1;
+  justify-content: center;
 }
 
 /* ============================================================
