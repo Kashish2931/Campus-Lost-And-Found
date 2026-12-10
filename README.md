@@ -2,7 +2,10 @@
 
 A full-stack Campus Lost & Found web platform engineered to make reporting, browsing, matching, and recovering lost and found items seamless across a college campus.
 
-Built with a modern monorepo architecture featuring a responsive Vanilla HTML/CSS/JavaScript client in [`frontend/`](./frontend/README.md) and a robust Node.js/Express MVC REST API in [`backend/`](./backend/README.md) backed by MongoDB Atlas, deployed across Render and Netlify.
+Built with a clean monorepo architecture organized into:
+- [`CE1/`](./CE1/README.md) — Original Vanilla HTML5/CSS3/JavaScript client application
+- [`CE2/`](./CE2/README.md) — Node.js/Express MVC REST API backed by MongoDB Atlas (deployed on Render)
+- [`FE/`](./FE/README.md) — React + Vite + React Router DOM frontend application (deployed on Netlify and served by `CE2/` in production)
 
 ---
 
@@ -13,7 +16,7 @@ Built with a modern monorepo architecture featuring a responsive Vanilla HTML/CS
 | **Frontend Application** | Netlify | [https://campuslost-and-found.netlify.app/](https://campuslost-and-found.netlify.app/) | ✅ Live |
 | **Backend REST API** | Render Web Service | [https://campus-lost-and-found-r1d3.onrender.com](https://campus-lost-and-found-r1d3.onrender.com) | ✅ Live |
 | **API Health Check** | Render | [https://campus-lost-and-found-r1d3.onrender.com/api/health](https://campus-lost-and-found-r1d3.onrender.com/api/health) | ✅ Active (HTTP 200) |
-| **Postman API Collection** | Local / Cloud | `backend/postman/Campus-Lost-And-Found.postman_collection.json` | ✅ 12 Automated Tests |
+| **Postman API Collection** | Local / Cloud | `CE2/postman/Campus-Lost-And-Found.postman_collection.json` | ✅ Automated Tests |
 
 ---
 
@@ -67,31 +70,31 @@ In busy college campuses, students frequently misplace valuable belongings — f
 
 ### Login Page
 Allows registered students and campus administrators to securely access the platform.
-![Login Page](./frontend/screenshots/login.png)
+![Login Page](./FE/public/screenshots/login.png)
 
 ### Sign Up Page
 Enables new campus users to create an account with campus email and name.
-![Sign Up Page](./frontend/screenshots/signup.png)
+![Sign Up Page](./FE/public/screenshots/signup.png)
 
 ### Student Dashboard
 Central hub showing quick reporting actions, recent campus activity, and personal report tracking.
-![Dashboard](./frontend/screenshots/dashboard.png)
+![Dashboard](./FE/public/screenshots/dashboard.png)
 
 ### Recent Reports
 Displays the latest lost and found items submitted across campus.
-![Recent Reports](./frontend/screenshots/recent-reports.png)
+![Recent Reports](./FE/public/screenshots/recent-reports.png)
 
 ### Post Lost Item
 Structured reporting form to describe lost items with campus zone dropdowns and date validation.
-![Lost Items](./frontend/screenshots/lost.png)
+![Lost Items](./FE/public/screenshots/lost.png)
 
 ### Post Found Item
 Allows finders to report found belongings and record an optional private verification detail for claimant validation.
-![Found Items](./frontend/screenshots/found.png)
+![Found Items](./FE/public/screenshots/found.png)
 
 ### Smart Match Suggestions
 Analyzes lost and found reports to surface potential matches with transparent score breakdowns.
-![Smart Match Suggestions](./frontend/screenshots/match.png)
+![Smart Match Suggestions](./FE/public/screenshots/match.png)
 
 ---
 
@@ -99,8 +102,9 @@ Analyzes lost and found reports to surface potential matches with transparent sc
 
 Detailed guides and implementation notes for each subsystem are maintained in their respective directories:
 
-- 🖥️ **Frontend Documentation:** [`frontend/README.md`](./frontend/README.md) — Client architecture, UI features, LocalStorage caching, API integration, and Netlify configuration.
-- ⚙️ **Backend Documentation:** [`backend/README.md`](./backend/README.md) — Express MVC server, Mongoose data models, error handling, test suite, and Render container configuration.
+- 🧱 **CE1 (Original Vanilla JS Frontend):** [`CE1/README.md`](./CE1/README.md) — Original Vanilla HTML/CSS/JS frontend and API integration.
+- ⚙️ **CE2 (Backend MVC API):** [`CE2/README.md`](./CE2/README.md) — Express MVC server, Mongoose data models, JWT authentication, test suite (`56` tests), and Render configuration.
+- ⚛️ **FE (React Frontend):** [`FE/README.md`](./FE/README.md) — React + Vite + React Router application connected to the `CE2` backend.
 
 ---
 
@@ -140,16 +144,16 @@ This flowchart illustrates the end-to-end request and response cycle between the
 flowchart TD
     subgraph Client["Client Tier (Netlify Deployed)"]
         User(["👤 Student / Campus User"])
-        UI["🖥️ Frontend UI (HTML5 / CSS3 / JS Pages)"]
-        ClientStorage["📦 API Client (frontend/js/storage.js)"]
+        UI["🖥️ Frontend UI (React / Vite in FE/ or Vanilla JS in CE1/)"]
+        ClientStorage["📦 API Services (FE/src/services/)"]
     end
 
-    subgraph Backend["Backend API Tier (Render Deployed)"]
-        Server["🚀 Express Server (backend/server.js & app.js)"]
-        Router{"🔀 API Router (backend/routes/index.js)"}
-        HealthCtrl["💓 Health Controller (backend/controllers/healthController.js)"]
-        ItemCtrl["⚙️ Item Controller (backend/controllers/itemController.js)"]
-        ItemModel[("📄 Mongoose Model (backend/models/Item.js)")]
+    subgraph Backend["Backend API Tier (CE2 - Render Deployed)"]
+        Server["🚀 Express Server (CE2/server.js & CE2/app.js)"]
+        Router{"🔀 API Router (CE2/routes/index.js)"}
+        HealthCtrl["💓 Health Controller (CE2/controllers/healthController.js)"]
+        ItemCtrl["⚙️ Item Controller (CE2/controllers/itemController.js)"]
+        ItemModel[("📄 Mongoose Model (CE2/models/Item.js)")]
     end
 
     subgraph Database["Database Tier (Cloud Managed)"]
@@ -286,8 +290,9 @@ The backend exposes standardized JSON REST endpoints mounted under `/api`:
 
 ## 🛠️ Technology Stack
 
-- **Frontend:** HTML5, CSS3 (Custom Responsive Design System), JavaScript (ES6+ Modules, Fetch API, LocalStorage Cache)
-- **Backend:** Node.js, Express.js (MVC Architecture, CORS, Router Middleware)
+- **Frontend (`FE/`):** React 18, Vite, React Router DOM, CSS, Fetch API
+- **Original Vanilla Frontend (`CE1/`):** HTML5, CSS3, Vanilla JavaScript (ES6+, Fetch API, LocalStorage Cache)
+- **Backend (`CE2/`):** Node.js, Express.js (MVC Architecture, JWT + bcryptjs auth, CORS, Router Middleware)
 - **Database:** MongoDB Atlas (Cloud Managed NoSQL) via Mongoose ODM
 - **Automated Testing:** Node.js Built-in Test Runner (`node:test`, `node:assert`)
 - **API Tooling:** Postman Collection v2.1.0 with dynamic ID chaining and automated tests
@@ -299,60 +304,47 @@ The backend exposes standardized JSON REST endpoints mounted under `/api`:
 
 ```text
 Campus-Lost-And-Found/
-├── frontend/                     # Client application (HTML, CSS, JS)
-│   ├── css/
-│   │   └── style.css             # Unified responsive design system
-│   ├── js/
-│   │   ├── admin.js              # Admin portal controller
-│   │   ├── auth.js               # Client authentication & session management
-│   │   ├── browse.js             # Live browse, search & query filters
-│   │   ├── dashboard.js          # Student dashboard & quick stats
-│   │   ├── items.js              # Shared formatting and card builders
-│   │   ├── matches.js            # Smart matching heuristic algorithm
-│   │   ├── post-item.js          # Item post handler with API integration
-│   │   └── storage.js            # Central API client & local cache fallback
-│   ├── screenshots/              # Application UI screenshots
-│   ├── admin.html                # Admin management view
-│   ├── browse.html               # Browse lost & found catalog
-│   ├── dashboard.html            # User dashboard
-│   ├── index.html                # Welcome & login view
-│   ├── matches.html              # Smart match suggestion view
-│   ├── post-item.html            # Report posting form
-│   ├── signup.html               # Registration view
-│   └── README.md                 # Frontend technical documentation
-├── backend/                      # Node.js/Express MVC REST API
-│   ├── config/
-│   │   └── db.js                 # Safe MongoDB Atlas connection & error masking
-│   ├── controllers/
-│   │   ├── healthController.js   # Health check controller
-│   │   └── itemController.js     # Full CRUD controller (create, list, get, update, delete)
-│   ├── middleware/
-│   │   ├── errorHandler.js       # Central JSON error handling & Mongoose formatters
-│   │   └── notFoundHandler.js    # Standardized 404 JSON response
-│   ├── models/
-│   │   └── Item.js               # Mongoose schema, validation rules & field virtuals
-│   ├── postman/
-│   │   └── Campus-Lost-And-Found.postman_collection.json  # Exported Postman suite
-│   ├── routes/
-│   │   ├── healthRoutes.js       # Route definition for /api/health
-│   │   ├── itemRoutes.js         # Route definition for /api/items
-│   │   └── index.js              # Central API router mounting all routes under /api
-│   ├── tests/
-│   │   ├── health.test.js        # Health & 404 routing tests
-│   │   ├── item.test.js          # Offline schema validation tests
-│   │   └── items.test.js         # Isolated CRUD controller integration tests
-│   ├── .env.example              # Template for environment variables (no secrets)
-│   ├── .gitignore                # Backend-specific ignore rules
-│   ├── app.js                    # Express app configuration & CORS setup
-│   ├── package.json              # Backend dependencies and scripts
-│   ├── README.md                 # Backend technical documentation
-│   └── server.js                 # Server entry point & graceful container shutdown
+├── CE1/                          # Original Vanilla HTML/CSS/JS Frontend (recovered from Git)
+│   ├── css/style.css
+│   ├── js/                       # Vanilla JS modules & API integration
+│   ├── screenshots/
+│   ├── *.html                    # Original static pages
+│   └── README.md
+├── CE2/                          # Node.js/Express MVC REST API
+│   ├── config/                   # db.js, jwt.js
+│   ├── controllers/              # authController.js, healthController.js, itemController.js
+│   ├── middleware/               # authMiddleware.js, errorHandler.js, notFoundHandler.js
+│   ├── models/                   # Item.js, User.js
+│   ├── postman/                  # Campus-Lost-And-Found.postman_collection.json
+│   ├── routes/                   # authRoutes.js, healthRoutes.js, itemRoutes.js, index.js
+│   ├── tests/                    # auth.test.js, health.test.js, item.test.js, items.test.js, user.test.js
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── app.js                    # Serves /api and FE/dist SPA fallback
+│   ├── package.json
+│   ├── README.md
+│   └── server.js
+├── FE/                           # React + Vite Frontend Application
+│   ├── public/                   # screenshots/ and assets/
+│   ├── src/
+│   │   ├── components/           # Navbar, Footer, ProtectedRoute, ItemCard, SearchBar, ItemForm, Loading, Icons
+│   │   ├── context/              # AuthContext.jsx
+│   │   ├── pages/                # Login, Signup, Dashboard, BrowseItems, PostItem, MatchSuggestions, MyReports, Admin
+│   │   ├── services/             # api.js, authService.js, itemService.js
+│   │   ├── styles/               # style.css
+│   │   ├── utils/                # constants.js, matching.js
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js
+│   └── README.md
 ├── docs/
-│   └── BACKEND_MASTER_PLAN.md    # Master architectural roadmap
-├── issues/                       # Evaluation tracking issues
-├── netlify.toml                  # Netlify monorepo deployment configuration
-├── .gitignore                    # Root Git ignore rules
-└── README.md                     # Main repository documentation (this file)
+│   └── BACKEND_MASTER_PLAN.md
+├── issues/
+├── netlify.toml                  # Netlify configuration (base = "FE", publish = "dist")
+├── .gitignore
+└── README.md
 ```
 
 ---
@@ -365,13 +357,13 @@ git clone https://github.com/SAKSHAMKHATRI/Campus-Lost-And-Found.git
 cd Campus-Lost-And-Found
 ```
 
-### 2. Backend Setup
+### 2. CE2 Backend Setup
 ```bash
-cd backend
+cd CE2
 npm install
 cp .env.example .env
 ```
-Open `backend/.env` and insert your MongoDB Atlas URI:
+Open `CE2/.env` and insert your MongoDB Atlas URI and JWT configuration:
 ```env
 PORT=5000
 NODE_ENV=development
@@ -384,60 +376,72 @@ Run backend locally:
 # Development mode with nodemon auto-reload:
 npm run dev
 
-# Or standard production mode:
+# Or standard production mode (also serves FE/dist):
 npm start
 ```
-Run automated test suite (29 tests):
+Run automated test suite (56 tests):
 ```bash
 npm test
 ```
 
-### 3. Frontend Setup
-Because the frontend is built with vanilla HTML, CSS, and JavaScript, it can be launched using any static local server:
+### 3. FE React Frontend Setup
 ```bash
-# From repository root:
-npx serve frontend
-
-# Or using Python from inside frontend/:
-cd frontend && python3 -m http.server 8080
+cd FE
+npm install
+npm run dev
 ```
-Or open [`frontend/index.html`](./frontend/index.html) directly using VS Code **Live Server**.
+Open `http://localhost:5173`. To build for production (`FE/dist/`):
+```bash
+npm run build
+```
+
+### 4. CE1 Vanilla JS Frontend (Reference / Evaluation)
+```bash
+npx serve CE1
+```
+Or open [`CE1/index.html`](./CE1/index.html) using VS Code **Live Server**.
 
 ---
 
 ## ☁️ Deployment Guides
 
-### 1. Netlify Frontend Deployment
+### 1. Netlify Frontend Deployment (`FE/`)
 
-The static frontend in `frontend/` is deployed to Netlify:
+The React frontend in `FE/` is deployed to Netlify:
 
 #### Monorepo Build Configuration
 The repository includes [`netlify.toml`](./netlify.toml) in the root:
 ```toml
 [build]
-  publish = "frontend"
+  base = "FE"
+  command = "npm install && npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
 ```
 
 #### Netlify Dashboard Settings:
-If setting up or verifying the Netlify site in the Netlify Dashboard:
 - **Site Name:** `campuslost-and-found`
-- **Base directory:** *(leave empty)*
-- **Publish directory:** `frontend`
-- **Build command:** *(leave empty)*
+- **Base directory:** `FE`
+- **Build command:** `npm install && npm run build`
+- **Publish directory:** `dist`
 
 ---
 
-### 2. Render Backend Deployment
+### 2. Render Backend + SPA Deployment (`CE2/` + `FE/`)
 
-The backend is configured for direct deployment as a **Render Web Service** connected to the GitHub repository:
+The backend is configured for deployment as a **Render Web Service** connected to the GitHub repository:
 
 #### Render Monorepo Settings
 - **Repository:** `SAKSHAMKHATRI/Campus-Lost-And-Found`
-- **Branch:** `main`
+- **Branch:** `main` (or `feature/user-auth`)
 - **Runtime:** `Node`
-- **Root Directory:** `backend` *(Crucial: runs build and start commands inside `backend/`)*
-- **Build Command:** `npm install`
-- **Start Command:** `npm start`
+- **Root Directory:** *(leave blank)*
+- **Build Command:** `cd FE && npm install && npm run build && cd ../CE2 && npm install`
+- **Start Command:** `cd CE2 && npm start`
 - **Health Check Path:** `/api/health`
 
 #### Render Environment Variables
@@ -450,8 +454,8 @@ The backend is configured for direct deployment as a **Render Web Service** conn
 
 ## 📮 Postman API Testing
 
-An importable Postman collection containing 12 pre-configured requests with automated test assertion scripts is included at:
-`backend/postman/Campus-Lost-And-Found.postman_collection.json`
+An importable Postman collection containing pre-configured requests with automated test assertion scripts is included at:
+`CE2/postman/Campus-Lost-And-Found.postman_collection.json`
 
 ### Key Features of the Postman Collection:
 1. **Dynamic ID Chaining:** Creating an item in `02 - Create Item` automatically parses `data._id` and saves it into the collection variable `{{itemId}}`. Subsequent requests (`GET`, `PUT`, `DELETE`, and `404 verification`) reuse this variable dynamically.
@@ -464,7 +468,7 @@ An importable Postman collection containing 12 pre-configured requests with auto
 
 ## 🧠 Smart Matching Algorithm
 
-The matching engine in [`frontend/js/matches.js`](./frontend/js/matches.js) scores potential relationships between lost and found items on a scale of **0 to 10**:
+The matching engine in [`FE/src/utils/matching.js`](./FE/src/utils/matching.js) (and [`CE1/js/items.js`](./CE1/js/items.js)) scores potential relationships between lost and found items on a scale of **0 to 10**:
 
 1. **Category Match (+3 points):** Lost and found reports share the exact same category.
 2. **Campus Location (+2 points):** Both reports occurred in the same campus zone (e.g. Library).
